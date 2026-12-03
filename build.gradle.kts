@@ -1,5 +1,6 @@
 plugins {
     id("java")
+    id("io.qameta.allure") version "2.12.0"
 }
 
 group = "study.inno"
@@ -9,19 +10,35 @@ repositories {
     mavenCentral()
 }
 
+val aspectjAgent by configurations.creating
+
 dependencies {
+    // AspectJ для обработки аннотаций @Step
+    aspectjAgent("org.aspectj:aspectjweaver:1.9.24")
+
+    // Основные зависимости проекта
     implementation("org.seleniumhq.selenium:selenium-java:4.49.0")
+    implementation("io.rest-assured:rest-assured:6.0.1")
+
     testImplementation("org.junit.jupiter:junit-jupiter:5.10.2")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher:1.10.2")
     testImplementation("org.assertj:assertj-core:3.27.3")
-    implementation("io.rest-assured:rest-assured:6.0.1")
     testImplementation("com.codeborne:selenide:7.18.2")
     testImplementation("com.fasterxml.jackson.core:jackson-databind:2.19.2")
+
+    // Allure
+    testImplementation("io.qameta.allure:allure-junit5:2.29.0")
+    testImplementation("io.qameta.allure:allure-selenide:2.29.0")
+    testImplementation("io.qameta.allure:allure-rest-assured:2.29.0")
+
     testRuntimeOnly("org.slf4j:slf4j-simple:2.0.17")
 }
 
 tasks.test {
     useJUnitPlatform()
+
+    // AspectJ нужен для перехвата @Step
+    jvmArgs("-javaagent:${aspectjAgent.singleFile}")
 
     doFirst {
         println("======================== Test run start ========================")
@@ -37,8 +54,7 @@ tasks.register("runAllTests") {
     dependsOn("test")
 }
 
-// Запуск только тестов первой задачи
-// Фильтрация выполняется по @Tag("task1")
+// Запуск тестов первой задачи
 tasks.register<Test>("runTask1Tests") {
     dependsOn("testClasses")
 
@@ -49,19 +65,12 @@ tasks.register<Test>("runTask1Tests") {
         includeTags("task1")
     }
 
-    doFirst {
-        println("==================== Task 1 tests start ====================")
-    }
-
-    doLast {
-        println("==================== Task 1 tests end ======================")
-    }
+    jvmArgs("-javaagent:${aspectjAgent.singleFile}")
 }
 
-// Запуск только тестов второго задания
-// Фильтрация выполняется по @Tag("task2")
-tasks.register<Test>("runTask2Tests") {
 
+// Запуск тестов второй задачи
+tasks.register<Test>("runTask2Tests") {
     dependsOn("testClasses")
 
     testClassesDirs = sourceSets["test"].output.classesDirs
@@ -70,24 +79,10 @@ tasks.register<Test>("runTask2Tests") {
     useJUnitPlatform {
         includeTags("task2")
     }
-
-    doFirst {
-        println("==================== Task 2 tests start ====================")
-    }
-
-    doLast {
-        println("==================== Task 2 tests end ======================")
-    }
+    jvmArgs("-javaagent:${aspectjAgent.singleFile}")
 }
 
-
-// Сообщение после завершения тестов
-tasks.register("afterTests") {
-    doLast {
-        println("Test run is over")
-    }
-}
-
+// Запуск тестов третьей задачи
 tasks.register<Test>("runTask3Tests") {
     dependsOn("testClasses")
 
@@ -96,5 +91,24 @@ tasks.register<Test>("runTask3Tests") {
 
     useJUnitPlatform {
         includeTags("task3")
+    }
+    jvmArgs("-javaagent:${aspectjAgent.singleFile}")
+}
+
+// Сообщение после завершения тестов
+tasks.register("afterTests") {
+    doLast {
+        println("Test run is over")
+    }
+}
+
+// Настройки Allure Report
+allure {
+    version.set("2.29.0")
+
+    adapter {
+        frameworks {
+            junit5
+        }
     }
 }

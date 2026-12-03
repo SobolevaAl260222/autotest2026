@@ -1,9 +1,11 @@
-
 package study.inno;
 
+import io.qameta.allure.Step;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+
+import study.inno.config.AllureSelenideConfig;
 
 import java.util.UUID;
 
@@ -20,6 +22,10 @@ public class SelenideTest {
 
     @BeforeEach
     void setUp() {
+
+        // Подключаем Allure Listener
+        AllureSelenideConfig.configure();
+
         open(BASE_URL);
     }
 
@@ -29,6 +35,7 @@ public class SelenideTest {
     }
 
     // Авторизация администратора
+    @Step("Авторизоваться под администратором")
     private void loginAsAdmin() {
 
         open(BASE_URL + "/login");
@@ -46,6 +53,7 @@ public class SelenideTest {
     // Задача 2.1 — добавить товар через админку
     // и проверить его отображение на витрине
     @Test
+    @Step("Добавить товар через админку и проверить его отображение на витрине")
     void addProductThroughAdmin() {
 
         loginAsAdmin();
@@ -66,6 +74,7 @@ public class SelenideTest {
 
     // Задача 2.2 — добавить товар в корзину
     @Test
+    @Step("Добавить товар в корзину и проверить его наличие")
     void addProductToCart() {
 
         $(".product-card[data-name='Банан']")
@@ -79,6 +88,7 @@ public class SelenideTest {
 
     // Задача 2.3 — попытка входа с неправильными данными
     @Test
+    @Step("Проверить авторизацию с неправильными данными")
     void loginWithIncorrectCredentials() {
 
         open(BASE_URL + "/login");
@@ -91,48 +101,50 @@ public class SelenideTest {
         $("#username").shouldBe(visible);
     }
 
+    // Задача 2.4 — проверка сохранения корзины после обновления
+    @Test
+    @Step("Проверить сохранение корзины после обновления страницы")
+    void cartIsSavedAfterRefresh() {
 
-// Задача 2.4 — проверка сохранения корзины после обновления
-@Test
-void cartIsSavedAfterRefresh() {
-    open(BASE_URL);
+        open(BASE_URL);
 
-    $(".product-card[data-name='Банан']")
-            .shouldBe(visible)
-            .$("button[data-action='add-to-cart']")
-            .click();
+        $(".product-card[data-name='Банан']")
+                .shouldBe(visible)
+                .$("button[data-action='add-to-cart']")
+                .click();
 
-    // Проверяем добавление до обновления
-    $("#cart-count").shouldHave(text("1"));
+        // Проверяем добавление до обновления
+        $("#cart-count").shouldHave(text("1"));
 
-    // Обновляем страницу
-    refresh();
+        // Обновляем страницу
+        refresh();
 
-    // Проверяем сохранение товара
-    $("#cart-count").shouldHave(text("1"));
-}
+        // Проверяем сохранение товара
+        $("#cart-count").shouldHave(text("1"));
+    }
 
-// Задача 2.5 — заказ на сумму более 300 рублей
-@Test
-void makeOrderOver300Rubles() {
+    // Задача 2.5 — заказ на сумму более 300 рублей
+    @Test
+    @Step("Проверить оформление заказа на сумму более 300 рублей")
+    void makeOrderOver300Rubles() {
 
-    // Добавляем банан стоимостью 575 рублей
-    $(".product-card[data-name='Банан']")
-            .$("[data-action='add-to-cart']")
-            .click();
+        // Добавляем банан стоимостью 575 рублей
+        $(".product-card[data-name='Банан']")
+                .$("[data-action='add-to-cart']")
+                .click();
 
-    $("#open-cart-btn").click();
+        $("#open-cart-btn").click();
 
-    $("#cart-items").shouldHave(text("Банан"));
+        $("#cart-items").shouldHave(text("Банан"));
 
-    // Оформляем заказ
-    $("#makeOrder").click();
+        // Оформляем заказ
+        $("#makeOrder").click();
 
-    // Проверяем появление JavaScript Alert
-    String alertText = switchTo().alert().getText();
+        // Проверяем появление JavaScript Alert
+        String alertText = switchTo().alert().getText();
 
-    assert alertText != null && !alertText.isBlank();
+        assert alertText != null && !alertText.isBlank();
 
-    switchTo().alert().accept();
-}
+        switchTo().alert().accept();
+    }
 }

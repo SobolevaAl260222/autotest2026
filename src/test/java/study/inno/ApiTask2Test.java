@@ -1,12 +1,13 @@
-
 package study.inno;
 
 import io.restassured.http.ContentType;
 import io.restassured.response.Response;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
-import study.inno.config.TestConfig;
 import org.junit.jupiter.api.BeforeAll;
+
+import study.inno.config.TestConfig;
+import study.inno.config.AllureRestAssuredConfig;
 
 import java.util.HashMap;
 import java.util.List;
@@ -20,9 +21,13 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class ApiTask2Test {
+
     @BeforeAll
     static void printConfig() {
         TestConfig.printConfig();
+
+        // Подключаем Allure-фильтр для API-запросов
+        AllureRestAssuredConfig.configure();
     }
 
     // Создаём уникальное название товара

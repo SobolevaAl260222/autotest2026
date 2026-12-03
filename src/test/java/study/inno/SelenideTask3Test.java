@@ -1,13 +1,16 @@
-
 package study.inno;
 
 import com.codeborne.selenide.SelenideElement;
+import io.qameta.allure.Step;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import io.restassured.http.ContentType;
+
+import study.inno.config.AllureSelenideConfig;
+import study.inno.config.AllureRestAssuredConfig;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -31,11 +34,17 @@ public class SelenideTask3Test {
 
     @BeforeEach
     void setUp() {
+
+        // Подключаем Allure Listener для Selenide
+        AllureSelenideConfig.configure();
+
+        // Подключаем Allure-фильтр для API
+        AllureRestAssuredConfig.configure();
+
         open(BASE_URL);
     }
 
     // Удаление тестовых товаров после каждого теста
-
     @AfterEach
     void tearDown() {
 
@@ -59,8 +68,8 @@ public class SelenideTask3Test {
         }
     }
 
-
     // Авторизация администратора
+    @Step("Авторизоваться под администратором")
     private void loginAsAdmin() {
 
         open(BASE_URL + "/login");
@@ -113,8 +122,8 @@ public class SelenideTask3Test {
         return id;
     }
 
-
     // Добавление товара в корзину через интерфейс
+    @Step("Добавить товар ID {id} в корзину в количестве {quantity}")
     private void addProductToCart(int id, int quantity) {
 
         SelenideElement card = $("#card-" + id);
@@ -129,6 +138,7 @@ public class SelenideTask3Test {
     }
 
     // Поиск товара в таблице админки
+    @Step("Найти товар в таблице администратора: {productName}")
     private SelenideElement findAdminProductRow(String productName) {
 
         return $x(
@@ -143,6 +153,7 @@ public class SelenideTask3Test {
     // --------------------------------------------------
 
     @Test
+    @Step("Добавить три единицы товара и оформить заказ")
     void addThreeProductsAndMakeOrder() {
 
         String productName = "Test-Order-" +
@@ -173,7 +184,7 @@ public class SelenideTask3Test {
         $("#makeOrder").click();
 
         // Проверяем последнее уведомление после оформления заказа
-        $$ ("#toast-container .toast")
+        $$("#toast-container .toast")
                 .last()
                 .shouldBe(visible)
                 .shouldHave(text("Заказ принят в обработку!"));
@@ -185,6 +196,7 @@ public class SelenideTask3Test {
     // --------------------------------------------------
 
     @Test
+    @Step("Добавить разные товары и проверить общую стоимость")
     void checkTotalPriceOfDifferentProducts() {
 
         String firstName = "Test-First-" +
@@ -227,6 +239,7 @@ public class SelenideTask3Test {
     // --------------------------------------------------
 
     @Test
+    @Step("Добавить товар через админку и проверить уведомление")
     void addProductInAdminAndCheckNotification() {
 
         loginAsAdmin();
@@ -249,15 +262,15 @@ public class SelenideTask3Test {
 
         row.shouldBe(visible);
 
-// Получаем ID из первой ячейки строки
+        // Получаем ID из первой ячейки строки
         int productId = Integer.parseInt(
                 row.$("td").getText().trim()
         );
 
-// Сохраняем ID для удаления в AfterEach
+        // Сохраняем ID для удаления в AfterEach
         createdProductIds.add(productId);
 
-// Сохраняем ID для удаления в AfterEach
+        // Сохраняем ID для удаления в AfterEach
         createdProductIds.add(productId);
     }
 
@@ -268,6 +281,7 @@ public class SelenideTask3Test {
     // --------------------------------------------------
 
     @Test
+    @Step("Отредактировать товар через админку и проверить изменения")
     void editProductInAdmin() {
 
         String oldName = "Test-Old-" +

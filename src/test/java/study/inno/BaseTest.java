@@ -7,9 +7,10 @@ import org.junit.jupiter.api.BeforeEach;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import static com.codeborne.selenide.Selenide.open;
-
+import study.inno.config.AllureSelenideConfig;
 import study.inno.config.TestConfig;
+
+import static com.codeborne.selenide.Selenide.open;
 
 public class BaseTest {
 
@@ -24,10 +25,13 @@ public class BaseTest {
     @BeforeEach
     void setUp() {
 
+        // Подключаем Allure Selenide Listener
+        AllureSelenideConfig.configure();
+
         // Настраиваем тайм-аут Selenide
         Configuration.timeout = TestConfig.getTimeout();
 
-        // Открываем сайт из конфигурации
+        // Открываем главную страницу
         open(TestConfig.getBaseUrl());
 
         log.info("Открыта главная страница");

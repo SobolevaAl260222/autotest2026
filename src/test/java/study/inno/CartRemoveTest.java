@@ -1,7 +1,7 @@
-
 package study.inno;
 
 import com.codeborne.selenide.SelenideElement;
+import io.qameta.allure.Step;
 import org.junit.jupiter.api.Test;
 
 import static com.codeborne.selenide.Condition.exist;
@@ -11,10 +11,10 @@ import static com.codeborne.selenide.Selenide.*;
 
 public class CartRemoveTest extends BaseTest {
 
-
     // Задача 1.2. Удалить добавленный товар из корзины
     // и проверить, что он больше не отображается
     @Test
+    @Step("Удалить товар из корзины и проверить, что корзина пуста")
     void removeProductFromCart() {
 
         // Находим первую карточку товара

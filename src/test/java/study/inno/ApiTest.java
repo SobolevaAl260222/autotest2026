@@ -1,15 +1,16 @@
-
 package study.inno;
 
 import io.restassured.specification.RequestSpecification;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.BeforeAll;
+
 import io.restassured.http.ContentType;
 import io.restassured.response.Response;
-import org.junit.jupiter.api.BeforeAll;
-import study.inno.config.TestConfig;
 
-import java.util.HashMap;
+import study.inno.config.TestConfig;
+import study.inno.config.AllureRestAssuredConfig;
+
 import java.util.Map;
 import java.util.List;
 import java.util.UUID;
@@ -17,15 +18,17 @@ import java.util.UUID;
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.empty;
-import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.not;
-
-import study.inno.config.TestConfig;
+import static org.assertj.core.api.Assertions.assertThat;
 
 public class ApiTest {
+
     @BeforeAll
     static void printConfig() {
         TestConfig.printConfig();
+
+        // Подключаем Allure-фильтр для API-запросов
+        AllureRestAssuredConfig.configure();
     }
 
     // Задача 1.1

@@ -1,6 +1,6 @@
-
 package study.inno;
 
+import io.qameta.allure.Step;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -41,6 +41,7 @@ public class SeleniumTest {
     }
 
     // Авторизация администратора
+    @Step("Авторизоваться под администратором")
     private void loginAsAdmin() {
         driver.get(BASE_URL + "/login");
 
@@ -68,13 +69,7 @@ public class SeleniumTest {
         String productName = "Test-" +
                 UUID.randomUUID().toString().substring(0, 8);
 
-        driver.findElement(By.id("n-name"))
-                .sendKeys(productName);
-
-        driver.findElement(By.id("n-price"))
-                .sendKeys("25");
-
-        driver.findElement(By.id("add-btn")).click();
+        addProduct(productName, "25");
 
         driver.get(BASE_URL);
 
@@ -92,10 +87,39 @@ public class SeleniumTest {
         );
     }
 
+    @Step("Добавить товар {productName} с ценой {price}")
+    private void addProduct(String productName, String price) {
+        driver.findElement(By.id("n-name"))
+                .sendKeys(productName);
+
+        driver.findElement(By.id("n-price"))
+                .sendKeys(price);
+
+        driver.findElement(By.id("add-btn")).click();
+    }
+
     // Задача 1.2 — добавить товар в корзину
     @Test
     void addProductToCart() {
 
+        addBananaToCart();
+
+        openCart();
+
+        WebElement cart = wait.until(
+                ExpectedConditions.visibilityOfElementLocated(
+                        By.id("cart-items")
+                )
+        );
+
+        assertTrue(
+                cart.getText().contains("Банан"),
+                "Товар должен отображаться в корзине"
+        );
+    }
+
+    @Step("Добавить банан в корзину")
+    private void addBananaToCart() {
         WebElement product = driver.findElement(
                 By.cssSelector(".product-card[data-name='Банан']")
         );
@@ -103,15 +127,11 @@ public class SeleniumTest {
         product.findElement(
                 By.cssSelector("[data-action='add-to-cart']")
         ).click();
+    }
 
+    @Step("Открыть корзину")
+    private void openCart() {
         driver.findElement(By.id("open-cart-btn")).click();
-
-        WebElement cart = driver.findElement(By.id("cart-items"));
-
-        assertTrue(
-                cart.getText().contains("Банан"),
-                "Товар должен отображаться в корзине"
-        );
     }
 
     // Задача 1.3 — попытка входа с неправильным логином и паролем
@@ -120,14 +140,7 @@ public class SeleniumTest {
 
         driver.get(BASE_URL + "/login");
 
-        driver.findElement(By.id("username"))
-                .sendKeys("wrongUser");
-
-        driver.findElement(By.id("password"))
-                .sendKeys("wrongPassword");
-
-        driver.findElement(By.cssSelector("button.primary"))
-                .click();
+        enterIncorrectCredentials();
 
         // Проверяем, что после неверных данных
         // пользователь остался на странице авторизации
@@ -144,68 +157,88 @@ public class SeleniumTest {
         );
     }
 
+    @Step("Ввести неправильные логин и пароль")
+    private void enterIncorrectCredentials() {
+        driver.findElement(By.id("username"))
+                .sendKeys("wrongUser");
 
-// Задача 1.4 — проверка сохранения корзины после обновления
-@Test
-void cartIsSavedAfterRefresh() {
+        driver.findElement(By.id("password"))
+                .sendKeys("wrongPassword");
 
-    // Открываем главную страницу
-    driver.get(BASE_URL);
+        driver.findElement(By.cssSelector("button.primary"))
+                .click();
+    }
 
-    // Находим карточку товара «Банан»
-    WebElement product = wait.until(
-            ExpectedConditions.visibilityOfElementLocated(
-                    By.xpath(
-                            "//div[contains(@class,'product-card')]" +
-                                    "[.//*[normalize-space()='Банан']]"
-                    )
-            )
-    );
+    // Задача 1.4 — проверка сохранения корзины после обновления
+    @Test
+    void cartIsSavedAfterRefresh() {
 
-    // Добавляем товар в корзину
-    product.findElement(
-            By.xpath(".//button[contains(normalize-space(.),'В корзину')]")
-    ).click();
+        // Открываем главную страницу
+        driver.get(BASE_URL);
 
-    // Проверяем количество товаров до обновления
-    wait.until(
-            ExpectedConditions.textToBePresentInElementLocated(
-                    By.id("cart-count"), "1"
-            )
-    );
+        // Находим карточку товара «Банан»
+        WebElement product = wait.until(
+                ExpectedConditions.visibilityOfElementLocated(
+                        By.xpath(
+                                "//div[contains(@class,'product-card')]" +
+                                        "[.//*[normalize-space()='Банан']]"
+                        )
+                )
+        );
 
-    System.out.println("До обновления: " +
-            driver.findElement(By.id("cart-count")).getText());
+        // Добавляем товар в корзину
+        addProductElementToCart(product);
 
-    // Обновляем страницу
-    driver.navigate().refresh();
+        // Проверяем количество товаров до обновления
+        wait.until(
+                ExpectedConditions.textToBePresentInElementLocated(
+                        By.id("cart-count"), "1"
+                )
+        );
 
-    // Проверяем значение счётчика после обновления
-    wait.until(
-            ExpectedConditions.visibilityOfElementLocated(
-                    By.id("cart-count")
-            )
-    );
+        System.out.println("До обновления: " +
+                driver.findElement(By.id("cart-count")).getText());
 
-    String countAfterRefresh =
-            driver.findElement(By.id("cart-count")).getText();
+        // Обновляем страницу
+        refreshPage();
 
-    System.out.println("После обновления: " + countAfterRefresh);
+        // Проверяем значение счётчика после обновления
+        wait.until(
+                ExpectedConditions.visibilityOfElementLocated(
+                        By.id("cart-count")
+                )
+        );
 
-    // Открываем корзину
-    driver.findElement(By.id("open-cart-btn")).click();
+        String countAfterRefresh =
+                driver.findElement(By.id("cart-count")).getText();
 
-    // Проверяем содержимое корзины
-    WebElement cartItems = wait.until(
-            ExpectedConditions.visibilityOfElementLocated(
-                    By.id("cart-items")
-            )
-    );
+        System.out.println("После обновления: " + countAfterRefresh);
 
-    assertTrue(
-            cartItems.getText().contains("Банан"),
-            "Корзина должна сохранять товар после обновления страницы"
-    );
+        // Открываем корзину
+        openCart();
+
+        // Проверяем содержимое корзины
+        WebElement cartItems = wait.until(
+                ExpectedConditions.visibilityOfElementLocated(
+                        By.id("cart-items")
+                )
+        );
+
+        assertTrue(
+                cartItems.getText().contains("Банан"),
+                "Корзина должна сохранять товар после обновления страницы"
+        );
+    }
+
+    @Step("Добавить найденный товар в корзину")
+    private void addProductElementToCart(WebElement product) {
+        product.findElement(
+                By.xpath(".//button[contains(normalize-space(.),'В корзину')]")
+        ).click();
+    }
+
+    @Step("Обновить страницу")
+    private void refreshPage() {
+        driver.navigate().refresh();
+    }
 }
-}
-

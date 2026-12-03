@@ -2,6 +2,7 @@
 package study.inno.assertions;
 
 import com.codeborne.selenide.SelenideElement;
+import io.qameta.allure.Step;
 import study.inno.pages.MainPage;
 import study.inno.pages.AdminPage;
 import study.inno.pages.AdminLoginPage;
@@ -12,11 +13,13 @@ import static org.assertj.core.api.Assertions.assertThat;
 public class PageAssert {
 
     // Проверка видимости элемента
+    @Step("Проверить видимость элемента")
     public void assertElementVisible(SelenideElement element) {
         element.shouldBe(visible);
     }
 
     // Проверка равенства текста
+    @Step("Проверить соответствие текста: ожидается {expected}")
     public void assertTextEquals(String actual, String expected) {
         assertThat(actual)
                 .as("Текст должен соответствовать ожидаемому")
@@ -24,6 +27,7 @@ public class PageAssert {
     }
 
     // Проверка наличия текста
+    @Step("Проверить наличие текста: {expected}")
     public void assertTextContains(String actual, String expected) {
         assertThat(actual)
                 .as("Текст должен содержать ожидаемое значение")
@@ -31,6 +35,7 @@ public class PageAssert {
     }
 
     // Проверка значения поля
+    @Step("Проверить значение поля: {expectedValue}")
     public void assertInputValue(
             SelenideElement element,
             String expectedValue
@@ -43,6 +48,7 @@ public class PageAssert {
     }
 
     // Проверка наличия товара на витрине
+    @Step("Проверить видимость товара на витрине: {productName}")
     public void assertProductVisible(
             MainPage mainPage,
             String productName
@@ -51,6 +57,7 @@ public class PageAssert {
     }
 
     // Проверка содержимого корзины
+    @Step("Проверить наличие товара в корзине: {productName}")
     public void assertCartContains(
             MainPage mainPage,
             String productName
@@ -59,6 +66,7 @@ public class PageAssert {
     }
 
     // Проверка количества товаров в корзине
+    @Step("Проверить количество товаров в корзине: {expectedCount}")
     public void assertCartCount(
             MainPage mainPage,
             String expectedCount
@@ -67,6 +75,7 @@ public class PageAssert {
     }
 
     // Проверка общей стоимости корзины
+    @Step("Проверить общую стоимость корзины: {expectedTotal}")
     public void assertCartTotal(
             MainPage mainPage,
             double expectedTotal
@@ -77,6 +86,7 @@ public class PageAssert {
     }
 
     // Проверка, что стоимость не превышает лимит
+    @Step("Проверить, что стоимость корзины не превышает {maxTotal}")
     public void assertCartTotalNotExceed(
             MainPage mainPage,
             double maxTotal
@@ -87,6 +97,7 @@ public class PageAssert {
     }
 
     // Проверка уведомления
+    @Step("Проверить содержание уведомления: {expectedText}")
     public void assertNotificationContains(
             String notification,
             String expectedText
@@ -95,6 +106,7 @@ public class PageAssert {
     }
 
     // Проверка видимости товара в админке
+    @Step("Проверить наличие товара в панели администратора: ID {productId}")
     public void assertAdminProductVisible(
             AdminPage adminPage,
             String productId
@@ -103,6 +115,7 @@ public class PageAssert {
     }
 
     // Проверка названия товара в админке
+    @Step("Проверить название товара с ID {productId}: {expectedName}")
     public void assertProductName(
             AdminPage adminPage,
             String productId,
@@ -115,6 +128,7 @@ public class PageAssert {
     }
 
     // Проверка цены товара в админке
+    @Step("Проверить цену товара с ID {productId}: {expectedPrice}")
     public void assertProductPrice(
             AdminPage adminPage,
             String productId,
@@ -127,6 +141,7 @@ public class PageAssert {
     }
 
     // Проверка видимости формы авторизации
+    @Step("Проверить видимость формы авторизации")
     public void assertLoginFormVisible(AdminLoginPage loginPage) {
         assertElementVisible(loginPage.getUsernameField());
         assertElementVisible(loginPage.getPasswordField());
